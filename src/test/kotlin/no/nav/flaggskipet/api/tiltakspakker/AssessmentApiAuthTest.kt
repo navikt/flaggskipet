@@ -42,7 +42,9 @@ import no.nav.flaggskipet.api.auth.installAuthentication
 import no.nav.flaggskipet.api.auth.introspectTokenForAuthentication
 import no.nav.flaggskipet.api.installPlugins
 import no.nav.flaggskipet.api.internal.configureInternalApi
+import no.nav.flaggskipet.application.AssessPersonTiltakspakkerUseCase
 import no.nav.flaggskipet.application.AssessTiltakspakkerUseCase
+import no.nav.flaggskipet.application.port.AaregClient
 import no.nav.flaggskipet.application.port.EregClient
 import no.nav.flaggskipet.application.port.EregNoekkelinfo
 import no.nav.flaggskipet.application.port.NewAssessment
@@ -56,6 +58,8 @@ import no.nav.flaggskipet.infrastructure.clients.texas.TexasIntrospectionRespons
 import org.slf4j.LoggerFactory
 
 private const val ASSESSMENT_PATH = "/api/v1/tiltakspakker/vurdering"
+private const val PERSON_ASSESSMENT_PATH = "/api/v1/tiltakspakker/vurdering/person"
+private const val SYNTHETIC_PID = "01010012345"
 
 class AssessmentApiAuthTest :
     FunSpec({
@@ -299,6 +303,41 @@ class AssessmentApiAuthTest :
             }
         }
 
+        test("person endpoint assesses the token's own virksomheter in the same format as orgnumre") {
+            testApplication {
+                setupApi(activeToken(acr = "Level4", pid = SYNTHETIC_PID))
+
+                val response = client.post(PERSON_ASSESSMENT_PATH) {
+                    header(HttpHeaders.Authorization, "Bearer gyldig-token")
+                }
+
+                response.status shouldBe HttpStatusCode.OK
+                with(response.bodyAsText()) {
+                    shouldContain(""""orgnummer":"313644480"""")
+                    shouldContain(""""deltakelse":"UTENFOR_SCOPE"""")
+                    shouldNotContain(SYNTHETIC_PID)
+                }
+            }
+        }
+
+        test("person endpoint rejects a token without pid with 401") {
+            withApplicationLog { logEvents ->
+                testApplication {
+                    setupApi(activeToken(acr = "Level4"))
+
+                    val response = client.post(PERSON_ASSESSMENT_PATH) {
+                        header(HttpHeaders.Authorization, "Bearer gyldig-token")
+                    }
+
+                    response.status shouldBe HttpStatusCode.Unauthorized
+                }
+
+                val json = logEvents.list.single { it.level.isGreaterOrEqual(Level.WARN) }.serializedJson()
+                json.value("rejection_reason") shouldBe "MISSING_PID"
+                json.value("operation") shouldBe "vurder_tiltakspakker_person"
+            }
+        }
+
         test("principal with client_id is available after successful authentication") {
             testApplication {
                 setupApi(activeToken(acr = "Level4"))
@@ -322,9 +361,10 @@ class AssessmentApiAuthTest :
         }
     })
 
-private fun activeToken(acr: String) = TexasIntrospectionResponse(
+private fun activeToken(acr: String, pid: String? = null) = TexasIntrospectionResponse(
     active = true,
     acr = acr,
+    pid = pid,
     clientId = "dev-gcp:team-esyfo:syfo-oppfolgingsplan-frontend",
 )
 
@@ -339,12 +379,14 @@ private fun ApplicationTestBuilder.setupApi(texasClient: TexasClient) {
         installPlugins()
         dependencies {
             provide<TexasClient> { texasClient }
-            provide<AssessTiltakspakkerUseCase> {
-                AssessTiltakspakkerUseCase(
-                    FakeEregClient(),
-                    FakeTiltakspakkeAssessmentRepository(),
-                    activeTiltakspakker(tiltakspakke2Visible = true),
-                )
+            val assessUseCase = AssessTiltakspakkerUseCase(
+                FakeEregClient(),
+                FakeTiltakspakkeAssessmentRepository(),
+                activeTiltakspakker(tiltakspakke2Visible = true),
+            )
+            provide<AssessTiltakspakkerUseCase> { assessUseCase }
+            provide<AssessPersonTiltakspakkerUseCase> {
+                AssessPersonTiltakspakkerUseCase(FakeAaregClient(), assessUseCase)
             }
             provide<HealthCheck> { FakeHealthCheck() }
             provide { PrometheusMeterRegistry(PrometheusConfig.DEFAULT) }
@@ -375,6 +417,11 @@ private suspend fun ApplicationTestBuilder.postAssessmentWithOrgnumre(orgnumre: 
 }
 
 private fun uniqueOrgnumre(count: Int): List<String> = List(count) { "31364%04d".format(it) }
+
+private class FakeAaregClient : AaregClient {
+    // Only the person in the token has arbeidsforhold, so a wrong ident yields no orgnummer.
+    override suspend fun getArbeidsstedOrgnumre(personident: String, userToken: String): List<String> = if (personident == SYNTHETIC_PID && userToken == "gyldig-token") listOf("313644480") else emptyList()
+}
 
 private class FakeEregClient : EregClient {
     override suspend fun getNoekkelinfo(orgnummer: List<String>): List<EregNoekkelinfo> = orgnummer.map { EregNoekkelinfo(orgnummer = it, adresse = null) }

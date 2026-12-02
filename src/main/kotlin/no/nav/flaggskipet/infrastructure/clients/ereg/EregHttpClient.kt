@@ -19,7 +19,7 @@ import no.nav.flaggskipet.application.port.EregNoekkelinfo
 import no.nav.flaggskipet.domain.assessment.Adresse
 import no.nav.flaggskipet.domain.today
 
-internal class HttpClientImpl(
+internal class EregHttpClient(
     private val httpClient: HttpClient,
     maxParallelCalls: Int = MAX_PARALLEL_EREG_CALLS,
     maxBatchDurationMillis: Long = MAX_BATCH_DURATION_MILLIS,

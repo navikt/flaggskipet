@@ -20,7 +20,8 @@ Appen bruker PostgreSQL 18 via Cloud SQL i dev og lokal Postgres via Docker Comp
 
 ## Autentisering
 
-`POST /api/v1/tiltakspakker/vurdering` krever et TokenX-token med flaggskipet som audience.
+`POST /api/v1/tiltakspakker/vurdering` og `POST /api/v1/tiltakspakker/vurdering/person`
+krever et TokenX-token med flaggskipet som audience.
 Tokenet valideres via Texas-sidecaren. Appen krever i tillegg sikkerhetsnivået
 `Level4`/`idporten-loa-high`. Endepunktene under `/internal/` er åpne for prober og
 Prometheus-scraping.
@@ -31,6 +32,12 @@ Større populasjoner må deles i flere batcher.
 Flaggskipet autentiserer hvem som kaller, men kontrollerer ikke at innlogget bruker
 representerer organisasjonsnumrene i requesten. Flaggskipet har ingen egen kilde til
 denne tilknytningen, så det ansvaret ligger hos konsumenten.
+
+`POST /api/v1/tiltakspakker/vurdering/person` vurderer virksomhetene (underenhetene)
+der den innloggede personen har aktive eller fremtidige arbeidsforhold, og svarer i
+samme format som `POST /api/v1/tiltakspakker/vurdering`. Personidenten hentes kun fra
+`pid` i tokenet. Flaggskipet veksler tokenet til Aareg med TokenX, så Aareg utleverer
+bare personens egne arbeidsforhold.
 
 ### Skaffe token for testing mot dev
 
