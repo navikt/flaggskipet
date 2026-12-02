@@ -34,7 +34,7 @@ kotlin {
 dependencies {
     // Security floor for all Netty modules; remove when Ktor ships Netty 4.2.18.Final or newer.
     implementationPlatformWithKtorVersionCheck(
-        bomNotation = "io.netty:netty-bom:4.2.21.Final",
+        bom = libs.netty.bom,
         expectedKtorVersion = "3.6.1",
     )
 
@@ -112,12 +112,12 @@ tasks {
 }
 
 fun DependencyHandler.implementationPlatformWithKtorVersionCheck(
-    bomNotation: String,
+    bom: Provider<MinimalExternalModuleDependency>,
     expectedKtorVersion: String,
 ) {
     val currentKtorVersion = libs.versions.ktor.get()
     check(currentKtorVersion == expectedKtorVersion) {
-        "Review the $bomNotation platform before changing Ktor from $expectedKtorVersion to $currentKtorVersion"
+        "Review the ${bom.get().module} platform before changing Ktor from $expectedKtorVersion to $currentKtorVersion"
     }
-    add("implementation", platform(bomNotation))
+    add("implementation", platform(bom))
 }
