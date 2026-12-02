@@ -11,6 +11,7 @@ import net.logstash.logback.argument.StructuredArguments.kv
 import org.slf4j.Logger
 
 private const val ASSESS_TILTAKSPAKKER_PATH = "/api/v1/tiltakspakker/vurdering"
+private const val ASSESS_PERSON_TILTAKSPAKKER_PATH = "/api/v1/tiltakspakker/vurdering/person"
 
 private const val API_REQUEST_REJECTED_EVENT = "api_request_rejected"
 private const val API_REQUEST_FAILED_EVENT = "api_request_failed"
@@ -19,6 +20,7 @@ internal enum class ApiOperation(
     val logValue: String,
 ) {
     ASSESS_TILTAKSPAKKER("vurder_tiltakspakker"),
+    ASSESS_PERSON_TILTAKSPAKKER("vurder_tiltakspakker_person"),
     HANDLE_API_CALL("behandle_api_kall"),
 }
 
@@ -28,6 +30,7 @@ internal fun ApplicationCall.logApiError(
 ) {
     val operation = when (request.path()) {
         ASSESS_TILTAKSPAKKER_PATH -> ApiOperation.ASSESS_TILTAKSPAKKER
+        ASSESS_PERSON_TILTAKSPAKKER_PATH -> ApiOperation.ASSESS_PERSON_TILTAKSPAKKER
         else -> ApiOperation.HANDLE_API_CALL
     }
 

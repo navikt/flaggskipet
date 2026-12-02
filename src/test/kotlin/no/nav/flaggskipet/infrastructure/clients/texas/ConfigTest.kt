@@ -8,10 +8,17 @@ import java.net.URI
 
 class ConfigTest :
     FunSpec({
-        test("toTexasConfig reads a valid introspection endpoint") {
+        test("toTexasConfig reads valid endpoints") {
             config().toTexasConfig() shouldBe TexasConfig(
                 introspectionEndpoint = URI("http://localhost:3000/api/v1/introspect"),
+                tokenExchangeEndpoint = URI("http://localhost:3000/api/v1/token/exchange"),
             )
+        }
+
+        test("toTexasConfig rejects missing or empty token exchange endpoint") {
+            shouldThrow<IllegalStateException> {
+                config(tokenExchangeEndpoint = "").toTexasConfig()
+            }.message shouldBe "Invalid texas configuration: texas.tokenExchangeEndpoint must be set"
         }
 
         test("toTexasConfig rejects missing or empty introspection endpoint") {
@@ -25,6 +32,10 @@ class ConfigTest :
         }
     })
 
-private fun config(introspectionEndpoint: String = "http://localhost:3000/api/v1/introspect"): MapApplicationConfig = MapApplicationConfig(
+private fun config(
+    introspectionEndpoint: String = "http://localhost:3000/api/v1/introspect",
+    tokenExchangeEndpoint: String = "http://localhost:3000/api/v1/token/exchange",
+): MapApplicationConfig = MapApplicationConfig(
     "texas.introspectionEndpoint" to introspectionEndpoint,
+    "texas.tokenExchangeEndpoint" to tokenExchangeEndpoint,
 )

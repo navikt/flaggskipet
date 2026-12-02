@@ -9,8 +9,11 @@ FLAGGSKIPET_DB_DATABASE = "flaggskipet"
 FLAGGSKIPET_DB_USERNAME = "flaggskipet"
 FLAGGSKIPET_DB_PASSWORD = "dummy-password"
 EREG_API_URL = "https://ereg-services.dev.intern.nav.no"
-# Settes av NAIS i cluster. Lokalt finnes ingen Texas-sidecar, så vurderings-endepunktet svarer 401.
+AAREG_API_URL = "https://aareg-services.intern.dev.nav.no"
+AAREG_TARGET = "dev-fss:arbeidsforhold:aareg-services-nais"
+# Settes av NAIS i cluster. Lokalt finnes ingen Texas-sidecar, så vurderings-endepunktene svarer 401.
 NAIS_TOKEN_INTROSPECTION_ENDPOINT = "http://localhost:3000/api/v1/introspect"
+NAIS_TOKEN_EXCHANGE_ENDPOINT = "http://localhost:3000/api/v1/token/exchange"
 
 # App lifecycle
 [tasks.go]

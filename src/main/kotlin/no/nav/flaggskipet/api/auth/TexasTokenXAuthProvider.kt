@@ -18,11 +18,14 @@ import no.nav.flaggskipet.infrastructure.clients.texas.TexasClient
 
 const val TOKENX_AUTHENTICATION = "tokenx"
 
-// Omit pid deliberately; see TexasIntrospectionResponse.
+// ident is the token's pid (fødselsnummer); toString omits it so it cannot leak to logs.
 data class TokenXPrincipal(
     val clientId: String?,
     val acr: String?,
-)
+    val ident: String?,
+) {
+    override fun toString() = "TokenXPrincipal(clientId=$clientId, acr=$acr)"
+}
 
 // ID-porten uses both the legacy Level4 and the newer idporten-loa-high for its
 // highest assurance level. Consumers sign in using Level4, while tokens from the
@@ -66,6 +69,7 @@ class TexasTokenXAuthProvider(
             TokenXPrincipal(
                 clientId = introspection.clientId,
                 acr = introspection.acr,
+                ident = introspection.pid,
             ),
         )
     }
