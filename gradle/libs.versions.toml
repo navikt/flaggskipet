@@ -2,6 +2,7 @@
 kotlin = "2.4.21"
 ktor = "3.6.1"
 java = "25"
+jackson3 = "3.3.0"
 logback = "1.6.8"
 kotest = "6.2.7"
 ktlint = "14.2.0"
@@ -28,6 +29,8 @@ flyway = { id = "org.flywaydb.flyway", version.ref = "flyway" }
 test-logger = { id = "com.adarshr.test-logger", version.ref = "testLogger" }
 
 [libraries]
+jackson3-core = { module = "tools.jackson.core:jackson-core", version.ref = "jackson3" }
+jackson3-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson3" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
