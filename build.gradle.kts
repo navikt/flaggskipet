@@ -32,10 +32,11 @@ kotlin {
 }
 
 dependencies {
-    // Security floor for all Netty modules; remove when Ktor ships Netty 4.2.18.Final or newer.
+    // Aligns all Netty modules on 4.2.21.Final. Ktor 3.6.2 ships 4.2.20.Final, which has an accidental
+    // glibc 2.33 requirement for native transports; remove when Ktor ships Netty 4.2.21.Final or newer.
     implementationPlatformWithKtorVersionCheck(
         bom = libs.netty.bom,
-        expectedKtorVersion = "3.6.1",
+        expectedKtorVersion = "3.6.2",
     )
 
     constraints {
