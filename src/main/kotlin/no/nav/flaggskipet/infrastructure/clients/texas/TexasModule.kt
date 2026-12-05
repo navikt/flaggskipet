@@ -21,16 +21,21 @@ fun DependencyRegistry.texasModule() {
 
 data class TexasConfig(
     val introspectionEndpoint: URI,
+    val tokenExchangeEndpoint: URI,
 )
 
 fun ApplicationConfig.toTexasConfig(): TexasConfig {
     val introspectionEndpoint = stringOrEmpty("texas.introspectionEndpoint").trim()
+    val tokenExchangeEndpoint = stringOrEmpty("texas.tokenExchangeEndpoint").trim()
 
     check(introspectionEndpoint.isNotBlank()) {
         "Invalid texas configuration: texas.introspectionEndpoint must be set"
     }
+    check(tokenExchangeEndpoint.isNotBlank()) {
+        "Invalid texas configuration: texas.tokenExchangeEndpoint must be set"
+    }
 
-    return TexasConfig(URI(introspectionEndpoint))
+    return TexasConfig(URI(introspectionEndpoint), URI(tokenExchangeEndpoint))
 }
 
 internal fun createTexasHttpClient(): HttpClient = HttpClient(CIO) {
