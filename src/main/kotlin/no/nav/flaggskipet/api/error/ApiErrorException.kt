@@ -9,6 +9,7 @@ enum class ApiRejectionReason {
     MISSING_BEARER_TOKEN,
     INACTIVE_TOKEN,
     INSUFFICIENT_SECURITY_LEVEL,
+    MISSING_PID,
 }
 
 sealed class ApiErrorException(

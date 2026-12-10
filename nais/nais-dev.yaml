@@ -48,16 +48,22 @@ spec:
       rules:
         - application: dinesykmeldte
         - application: syfo-oppfolgingsplan-frontend
+        - application: dialogmote-frontend
         - application: tokenx-token-generator
           namespace: nais
     outbound:
       external:
         - host: ereg-services-q2.dev-fss-pub.nais.io
+        - host: aareg-services-q2.dev-fss-pub.nais.io
   env:
     - name: TILTAKSPAKKE_2_VISIBLE
       value: "true"
     - name: EREG_API_URL
       value: "https://ereg-services-q2.dev-fss-pub.nais.io"
+    - name: AAREG_API_URL
+      value: "https://aareg-services-q2.dev-fss-pub.nais.io"
+    - name: AAREG_TARGET
+      value: "dev-fss:arbeidsforhold:aareg-services-nais"
   gcp:
     sqlInstances:
       - name: flaggskipet-instance

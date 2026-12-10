@@ -3,6 +3,7 @@ package no.nav.flaggskipet.infrastructure.clients.texas
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -21,7 +22,10 @@ import java.net.URI
 
 class TexasClientTest :
     FunSpec({
-        val config = TexasConfig(introspectionEndpoint = URI("http://localhost:3000/api/v1/introspect"))
+        val config = TexasConfig(
+            introspectionEndpoint = URI("http://localhost:3000/api/v1/introspect"),
+            tokenExchangeEndpoint = URI("http://localhost:3000/api/v1/token/exchange"),
+        )
 
         test("introspectToken posts identity_provider and token as JSON and maps active response") {
             val mockEngine = MockEngine { request ->
@@ -40,7 +44,7 @@ class TexasClientTest :
                           "active": true,
                           "acr": "Level4",
                           "client_id": "dev-gcp:team-esyfo:syfo-oppfolgingsplan-frontend",
-                          "pid": "ignorert-claim"
+                          "pid": "01010012345"
                         }
                         """.trimIndent(),
                     ),
@@ -50,11 +54,40 @@ class TexasClientTest :
             }
             val client = TexasClient(httpClient = createTestHttpClient(mockEngine), config = config)
 
-            client.introspectToken(IDENTITY_PROVIDER_TOKENX, "et-token") shouldBe TexasIntrospectionResponse(
+            val introspection = client.introspectToken(IDENTITY_PROVIDER_TOKENX, "et-token")
+
+            introspection shouldBe TexasIntrospectionResponse(
                 active = true,
                 acr = "Level4",
+                pid = "01010012345",
                 clientId = "dev-gcp:team-esyfo:syfo-oppfolgingsplan-frontend",
             )
+            introspection.toString() shouldNotContain "01010012345"
+        }
+
+        test("exchangeToken posts identity_provider, target and user_token and returns access_token") {
+            val mockEngine = MockEngine { request ->
+                request.method shouldBe HttpMethod.Post
+                request.url.toString() shouldBe "http://localhost:3000/api/v1/token/exchange"
+                with(request.body.toByteArray().decodeToString()) {
+                    shouldContain(""""identity_provider":"tokenx"""")
+                    shouldContain(""""target":"dev-fss:arbeidsforhold:aareg-services-nais"""")
+                    shouldContain(""""user_token":"bruker-token"""")
+                }
+
+                respond(
+                    content = ByteReadChannel("""{"access_token":"obo-token","expires_in":3599,"token_type":"Bearer"}"""),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                )
+            }
+            val client = TexasClient(httpClient = createTestHttpClient(mockEngine), config = config)
+
+            client.exchangeToken(
+                IDENTITY_PROVIDER_TOKENX,
+                "dev-fss:arbeidsforhold:aareg-services-nais",
+                "bruker-token",
+            ) shouldBe "obo-token"
         }
 
         test("introspectToken maps inactive response with error message") {

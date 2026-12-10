@@ -54,7 +54,7 @@ class HttpClientImplTest :
                     """.trimIndent(),
                 )
             }
-            val client = HttpClientImpl(
+            val client = EregHttpClient(
                 httpClient = createHttpClient(mockEngine),
             )
 
@@ -71,7 +71,7 @@ class HttpClientImplTest :
         }
 
         test("getNoekkelinfo maps 404 to EregNoekkelinfo with null Adresse") {
-            val client = HttpClientImpl(
+            val client = EregHttpClient(
                 httpClient = createHttpClient(
                     MockEngine {
                         respond(
@@ -89,7 +89,7 @@ class HttpClientImplTest :
         }
 
         test("getNoekkelinfo throws when Ereg fails") {
-            val client = HttpClientImpl(
+            val client = EregHttpClient(
                 httpClient = createHttpClient(
                     MockEngine {
                         respond(
@@ -105,7 +105,7 @@ class HttpClientImplTest :
         }
 
         test("cancels the entire batch when the deadline expires") {
-            val client = HttpClientImpl(
+            val client = EregHttpClient(
                 httpClient = createHttpClient(
                     MockEngine {
                         delay(5_000)
@@ -136,7 +136,7 @@ class HttpClientImplTest :
                     activeCalls.decrementAndGet()
                 }
             }
-            val client = HttpClientImpl(
+            val client = EregHttpClient(
                 httpClient = createHttpClient(mockEngine),
                 maxParallelCalls = 3,
             )

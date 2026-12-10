@@ -25,6 +25,35 @@ class TexasClient(
                 ),
             )
         }.body<TexasIntrospectionResponse>()
+
+    suspend fun exchangeToken(identityProvider: String, target: String, userToken: String): String = httpClient
+        .post(config.tokenExchangeEndpoint.toString()) {
+            contentType(ContentType.Application.Json)
+            setBody(
+                TexasTokenExchangeRequest(
+                    identityProvider = identityProvider,
+                    target = target,
+                    userToken = userToken,
+                ),
+            )
+        }.body<TexasTokenResponse>().accessToken
+}
+
+@Serializable
+internal data class TexasTokenExchangeRequest(
+    @SerialName("identity_provider")
+    val identityProvider: String,
+    val target: String,
+    @SerialName("user_token")
+    val userToken: String,
+)
+
+@Serializable
+internal data class TexasTokenResponse(
+    @SerialName("access_token")
+    val accessToken: String,
+) {
+    override fun toString() = "TexasTokenResponse(accessToken=***)"
 }
 
 @Serializable
@@ -34,13 +63,16 @@ internal data class TexasIntrospectionRequest(
     val token: String,
 )
 
-// Texas returns all token claims for an active token. Model only the
-// Include only claims used by the application; omit pid so it cannot leak to logs.
+// Texas returns all token claims for an active token. Include only claims used
+// by the application; toString omits pid so it cannot leak to logs.
 @Serializable
 data class TexasIntrospectionResponse(
     val active: Boolean,
     val error: String? = null,
     val acr: String? = null,
+    val pid: String? = null,
     @SerialName("client_id")
     val clientId: String? = null,
-)
+) {
+    override fun toString(): String = "TexasIntrospectionResponse(active=$active, error=$error)"
+}
