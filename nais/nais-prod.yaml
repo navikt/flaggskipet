@@ -55,7 +55,7 @@ spec:
         - host: aareg-services.prod-fss-pub.nais.io
   env:
     - name: TILTAKSPAKKE_2_VISIBLE
-      value: "false"
+      value: "true"
     - name: EREG_API_URL
       value: "https://ereg-services.prod-fss-pub.nais.io"
     - name: AAREG_API_URL
