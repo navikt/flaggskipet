@@ -32,13 +32,6 @@ kotlin {
 }
 
 dependencies {
-    // Aligns all Netty modules on 4.2.21.Final. Ktor 3.6.2 ships 4.2.20.Final, which has an accidental
-    // glibc 2.33 requirement for native transports; remove when Ktor ships Netty 4.2.21.Final or newer.
-    implementationPlatformWithKtorVersionCheck(
-        bom = libs.netty.bom,
-        expectedKtorVersion = "3.6.2",
-    )
-
     constraints {
         implementation(libs.jackson3.core) {
             because(
@@ -128,15 +121,4 @@ tasks {
         archiveClassifier.set("")
         archiveVersion.set("")
     }
-}
-
-fun DependencyHandler.implementationPlatformWithKtorVersionCheck(
-    bom: Provider<MinimalExternalModuleDependency>,
-    expectedKtorVersion: String,
-) {
-    val currentKtorVersion = libs.versions.ktor.get()
-    check(currentKtorVersion == expectedKtorVersion) {
-        "Review the ${bom.get().module} platform before changing Ktor from $expectedKtorVersion to $currentKtorVersion"
-    }
-    add("implementation", platform(bom))
 }
